@@ -1,75 +1,130 @@
+import Link from "next/link";
+import {
+  AlertCircle,
+  ArrowUpRight,
+  Calendar,
+  Code2,
+  Eye,
+  GitBranch,
+  GitFork,
+  Scale,
+  Star,
+} from "lucide-react";
 import { RepoInfo } from "@/lib/types";
-import { Star, GitFork, Code2, Scale, Eye, AlertCircle, GitBranch, Calendar } from "lucide-react";
 
 function timeAgo(dateString: string) {
   if (!dateString) return "Unknown";
   const date = new Date(dateString);
   const now = new Date();
   const diffTime = Math.abs(now.getTime() - date.getTime());
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-  if (diffDays < 30) return `${diffDays} days ago`;
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  if (diffDays < 30) return `${diffDays}d ago`;
   const diffMonths = Math.floor(diffDays / 30);
-  if (diffMonths < 12) return `${diffMonths} months ago`;
-  return `${Math.floor(diffMonths / 12)} years ago`;
+  if (diffMonths < 12) return `${diffMonths}mo ago`;
+  return `${Math.floor(diffMonths / 12)}y ago`;
 }
 
 export function RepoCard({ info }: { info: RepoInfo }) {
+  const stats = [
+    { label: "Stars", value: info.stars.toLocaleString(), icon: Star },
+    { label: "Forks", value: info.forks.toLocaleString(), icon: GitFork },
+    {
+      label: "Watchers",
+      value: (info.watchers ?? 0).toLocaleString(),
+      icon: Eye,
+    },
+    {
+      label: "Open Issues",
+      value: (info.openIssues ?? 0).toLocaleString(),
+      icon: AlertCircle,
+    },
+  ];
+
   return (
-    <div className="bg-[#FFFFFF] dark:bg-[#202024] rounded-[24px] p-8 border border-black/[0.07] dark:border-white/[0.08] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_2px_8px_-2px_rgba(0,0,0,0.04)] relative overflow-hidden h-full">
-      <div className="mb-6">
-        <span className="text-[11px] font-mono uppercase tracking-wider text-[#777A80] mb-1.5 block">REPOSITORY METADATA</span>
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-[#232427] dark:text-[#ECEDEE] mb-2 truncate">
-          {info.owner} / <span className="text-[#2563EB]">{info.repo}</span>
-        </h2>
-        <p className="text-[#55575C] dark:text-[#777A80] text-sm max-w-2xl leading-relaxed">
-          {info.description || "No description provided."}
-        </p>
+    <div className="border border-border bg-card overflow-hidden">
+      <div className="p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-muted-foreground mb-2">
+              <span>Repository Metadata</span>
+              {info.language && (
+                <>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1 text-[#4e397e] dark:text-[#c2b0dc]">
+                    <Code2 className="w-3 h-3" />
+                    {info.language}
+                  </span>
+                </>
+              )}
+              {info.license && (
+                <>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1 text-[#246847] dark:text-[#b4d58a]">
+                    <Scale className="w-3 h-3" />
+                    {info.license}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground font-mono break-all">
+                {info.owner}/{info.repo}
+              </h2>
+              {info.url && (
+                <Link
+                  href={info.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 border border-border bg-background hover:bg-[#f3efe4] dark:hover:bg-muted text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </Link>
+              )}
+            </div>
+
+            <p className="mt-2.5 text-sm text-muted-foreground leading-relaxed max-w-3xl">
+              {info.description || "No repository description provided."}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground shrink-0">
+            {info.defaultBranch && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-border bg-background">
+                <GitBranch className="w-3.5 h-3.5" />
+                {info.defaultBranch}
+              </span>
+            )}
+            {info.updatedAt && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-border bg-background">
+                <Calendar className="w-3.5 h-3.5" />
+                Updated {timeAgo(info.updatedAt)}
+              </span>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm font-medium">
-        <div className="flex flex-col gap-1 p-3.5 bg-[#F4F5F5] dark:bg-[#171719] rounded-[16px] border border-black/[0.05] dark:border-white/[0.05]">
-          <span className="text-[#777A80] text-xs font-mono flex items-center gap-1.5"><Star className="w-3.5 h-3.5 text-[#777A80]" strokeWidth={1.5} /> Stars</span>
-          <span className="text-lg font-semibold text-[#232427] dark:text-[#ECEDEE]">{info.stars.toLocaleString()}</span>
-        </div>
-        <div className="flex flex-col gap-1 p-3.5 bg-[#F4F5F5] dark:bg-[#171719] rounded-[16px] border border-black/[0.05] dark:border-white/[0.05]">
-          <span className="text-[#777A80] text-xs font-mono flex items-center gap-1.5"><GitFork className="w-3.5 h-3.5 text-[#777A80]" strokeWidth={1.5} /> Forks</span>
-          <span className="text-lg font-semibold text-[#232427] dark:text-[#ECEDEE]">{info.forks.toLocaleString()}</span>
-        </div>
-        <div className="flex flex-col gap-1 p-3.5 bg-[#F4F5F5] dark:bg-[#171719] rounded-[16px] border border-black/[0.05] dark:border-white/[0.05]">
-          <span className="text-[#777A80] text-xs font-mono flex items-center gap-1.5"><Eye className="w-3.5 h-3.5 text-[#777A80]" strokeWidth={1.5} /> Watchers</span>
-          <span className="text-lg font-semibold text-[#232427] dark:text-[#ECEDEE]">{info.watchers?.toLocaleString() || 0}</span>
-        </div>
-        <div className="flex flex-col gap-1 p-3.5 bg-[#F4F5F5] dark:bg-[#171719] rounded-[16px] border border-black/[0.05] dark:border-white/[0.05]">
-          <span className="text-[#777A80] text-xs font-mono flex items-center gap-1.5"><AlertCircle className="w-3.5 h-3.5 text-[#777A80]" strokeWidth={1.5} /> Issues</span>
-          <span className="text-lg font-semibold text-[#232427] dark:text-[#ECEDEE]">{info.openIssues?.toLocaleString() || 0}</span>
-        </div>
-        
-        {info.language && (
-          <div className="flex flex-col gap-1 p-3.5 bg-[#F4F5F5] dark:bg-[#171719] rounded-[16px] border border-black/[0.05] dark:border-white/[0.05]">
-            <span className="text-[#777A80] text-xs font-mono flex items-center gap-1.5"><Code2 className="w-3.5 h-3.5 text-[#2563EB]" strokeWidth={1.5} /> Language</span>
-            <span className="text-lg font-semibold text-[#2563EB] truncate">{info.language}</span>
-          </div>
-        )}
-        {info.license && (
-          <div className="flex flex-col gap-1 p-3.5 bg-[#F4F5F5] dark:bg-[#171719] rounded-[16px] border border-black/[0.05] dark:border-white/[0.05]">
-            <span className="text-[#777A80] text-xs font-mono flex items-center gap-1.5"><Scale className="w-3.5 h-3.5 text-[#2E9B68]" strokeWidth={1.5} /> License</span>
-            <span className="text-lg font-semibold text-[#2E9B68] truncate">{info.license}</span>
-          </div>
-        )}
-        {info.defaultBranch && (
-          <div className="flex flex-col gap-1 p-3.5 bg-[#F4F5F5] dark:bg-[#171719] rounded-[16px] border border-black/[0.05] dark:border-white/[0.05]">
-            <span className="text-[#777A80] text-xs font-mono flex items-center gap-1.5"><GitBranch className="w-3.5 h-3.5 text-[#777A80]" strokeWidth={1.5} /> Branch</span>
-            <span className="text-lg font-semibold text-[#232427] dark:text-[#ECEDEE] truncate">{info.defaultBranch}</span>
-          </div>
-        )}
-        {info.updatedAt && (
-          <div className="flex flex-col gap-1 p-3.5 bg-[#F4F5F5] dark:bg-[#171719] rounded-[16px] border border-black/[0.05] dark:border-white/[0.05]">
-            <span className="text-[#777A80] text-xs font-mono flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5 text-[#777A80]" strokeWidth={1.5} /> Updated</span>
-            <span className="text-lg font-semibold text-[#232427] dark:text-[#ECEDEE] truncate">{timeAgo(info.updatedAt)}</span>
-          </div>
-        )}
+      <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-border divide-y sm:divide-y-0 sm:divide-x divide-border bg-background/55">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={stat.label}
+              className="px-5 py-3.5 flex items-center justify-between gap-2"
+            >
+              <span className="text-xs font-mono text-muted-foreground flex items-center gap-1.5">
+                <Icon className="w-3.5 h-3.5" strokeWidth={1.6} />
+                {stat.label}
+              </span>
+              <span className="text-sm font-semibold font-mono tabular-nums text-foreground">
+                {stat.value}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
-

@@ -4,6 +4,8 @@ import { ReportDashboard } from "@/components/ReportDashboard";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
+export const dynamic = "force-dynamic";
+
 interface PageProps {
   params: Promise<{ id: string }>;
 }
@@ -13,11 +15,11 @@ export async function generateMetadata({ params }: PageProps) {
   const data = await getReportById(resolvedParams.id);
 
   if (!data) {
-    return { title: "Report Not Found" };
+    return { title: "Report Not Found — RepoLens AI" };
   }
 
   return {
-    title: `${data.info.owner}/${data.info.repo} - RepoLens AI Analysis`,
+    title: `${data.info.owner}/${data.info.repo} — RepoLens AI Analysis`,
     description: `AI generated architecture and complexity report for ${data.info.owner}/${data.info.repo}.`,
   };
 }
@@ -33,11 +35,10 @@ export default async function SharedReportPage({ params }: PageProps) {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen pt-16 bg-[#ECEDEE] dark:bg-[#171719]">
+      <main className="min-h-screen pt-16 bg-background flex-1">
         <ReportDashboard data={data} />
       </main>
       <Footer />
     </>
   );
 }
-

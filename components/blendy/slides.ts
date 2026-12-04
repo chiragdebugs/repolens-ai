@@ -1,0 +1,450 @@
+export interface FloatingAssetConfig {
+  id: string;
+  src: string;
+  alt: string;
+  x: number;
+  y: number;
+  width: number;
+  baseRotation: number;
+  durationSec: number;
+  delaySec: number;
+}
+
+export interface ShadowConfig {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface BlendySlideConfig {
+  id: "explore" | "architecture" | "dependencies" | "insights";
+  tabLabel: string;
+  word: string;
+  bgColor: string;
+  caption: string;
+  central: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+    top: number;
+  };
+  shadows: [ShadowConfig, ShadowConfig, ShadowConfig, ShadowConfig];
+  floating: [
+    FloatingAssetConfig,
+    FloatingAssetConfig,
+    FloatingAssetConfig,
+    FloatingAssetConfig,
+    FloatingAssetConfig,
+  ];
+  corners: [FloatingAssetConfig, FloatingAssetConfig];
+}
+
+export const BLENDY_SLIDES: readonly BlendySlideConfig[] = [
+  {
+    id: "explore",
+    tabLabel: "Explore",
+    word: "EXPLORE",
+    bgColor: "#C2B0DC",
+    caption: "Understand any codebase, without getting lost in thousands of files.",
+    central: {
+      src: "/blendy/explore/central.webp",
+      alt: "RepoLens repository index volume showing app, components, lib folders and config manifests",
+      width: 400,
+      height: 516,
+      top: 176,
+    },
+    shadows: [
+      { x: 280, y: 582, width: 150, height: 28 },
+      { x: 520, y: 696, width: 400, height: 42 },
+      { x: 952, y: 344, width: 140, height: 24 },
+      { x: 960, y: 694, width: 152, height: 26 },
+    ],
+    floating: [
+      {
+        id: "explore-f1",
+        src: "/blendy/explore/float-1.webp",
+        alt: "README.md documentation card",
+        x: 383,
+        y: 178,
+        width: 128,
+        baseRotation: -4,
+        durationSec: 3.6,
+        delaySec: -1.2,
+      },
+      {
+        id: "explore-f2",
+        src: "/blendy/explore/float-2.webp",
+        alt: "package.json manifest tile",
+        x: 960,
+        y: 232,
+        width: 138,
+        baseRotation: 5,
+        durationSec: 4.3,
+        delaySec: -2.5,
+      },
+      {
+        id: "explore-f3",
+        src: "/blendy/explore/float-3.webp",
+        alt: "app and lib source folder block",
+        x: 285,
+        y: 478,
+        width: 146,
+        baseRotation: 4,
+        durationSec: 3.3,
+        delaySec: -0.7,
+      },
+      {
+        id: "explore-f4",
+        src: "/blendy/explore/float-4.webp",
+        alt: "tsconfig compiler settings tile",
+        x: 1225,
+        y: 455,
+        width: 136,
+        baseRotation: -4,
+        durationSec: 4.8,
+        delaySec: -3.4,
+      },
+      {
+        id: "explore-f5",
+        src: "/blendy/explore/float-5.webp",
+        alt: "main branch AST metadata card",
+        x: 968,
+        y: 590,
+        width: 132,
+        baseRotation: 5,
+        durationSec: 3.9,
+        delaySec: -1.9,
+      },
+    ],
+    corners: [
+      {
+        id: "explore-c1",
+        src: "/blendy/explore/corner-1.webp",
+        alt: "",
+        x: -15,
+        y: 590,
+        width: 255,
+        baseRotation: -8,
+        durationSec: 4.6,
+        delaySec: -2.1,
+      },
+      {
+        id: "explore-c2",
+        src: "/blendy/explore/corner-2.webp",
+        alt: "",
+        x: 1282,
+        y: 40,
+        width: 200,
+        baseRotation: 10,
+        durationSec: 4.1,
+        delaySec: -0.9,
+      },
+    ],
+  },
+  {
+    id: "architecture",
+    tabLabel: "Architecture",
+    word: "ARCHITECTURE",
+    bgColor: "#B4D58A",
+    caption: "Discover how your repository's components connect and work together.",
+    central: {
+      src: "/blendy/architecture/central.webp",
+      alt: "Three-tier system architecture stack linking Client Layer, API Parser, and AI Persistence",
+      width: 400,
+      height: 516,
+      top: 176,
+    },
+    shadows: [
+      { x: 280, y: 582, width: 150, height: 28 },
+      { x: 520, y: 696, width: 400, height: 42 },
+      { x: 952, y: 344, width: 140, height: 24 },
+      { x: 960, y: 694, width: 152, height: 26 },
+    ],
+    floating: [
+      {
+        id: "arch-f1",
+        src: "/blendy/architecture/float-1.webp",
+        alt: "POST /analyze route module",
+        x: 383,
+        y: 178,
+        width: 128,
+        baseRotation: -5,
+        durationSec: 3.8,
+        delaySec: -0.8,
+      },
+      {
+        id: "arch-f2",
+        src: "/blendy/architecture/float-2.webp",
+        alt: "Mermaid TD architecture graph module",
+        x: 960,
+        y: 232,
+        width: 138,
+        baseRotation: 5,
+        durationSec: 4.5,
+        delaySec: -2.9,
+      },
+      {
+        id: "arch-f3",
+        src: "/blendy/architecture/float-3.webp",
+        alt: "Tree Filter parser module",
+        x: 285,
+        y: 478,
+        width: 146,
+        baseRotation: -4,
+        durationSec: 3.5,
+        delaySec: -1.6,
+      },
+      {
+        id: "arch-f4",
+        src: "/blendy/architecture/float-4.webp",
+        alt: "KV 7-day persistence store module",
+        x: 1225,
+        y: 455,
+        width: 136,
+        baseRotation: 6,
+        durationSec: 4.2,
+        delaySec: -3.1,
+      },
+      {
+        id: "arch-f5",
+        src: "/blendy/architecture/float-5.webp",
+        alt: "Octokit REST client module",
+        x: 968,
+        y: 590,
+        width: 132,
+        baseRotation: -3,
+        durationSec: 4.9,
+        delaySec: -2.2,
+      },
+    ],
+    corners: [
+      {
+        id: "arch-c1",
+        src: "/blendy/architecture/corner-1.webp",
+        alt: "",
+        x: -15,
+        y: 590,
+        width: 255,
+        baseRotation: -6,
+        durationSec: 4.4,
+        delaySec: -1.5,
+      },
+      {
+        id: "arch-c2",
+        src: "/blendy/architecture/corner-2.webp",
+        alt: "",
+        x: 1282,
+        y: 40,
+        width: 200,
+        baseRotation: 9,
+        durationSec: 3.9,
+        delaySec: -2.8,
+      },
+    ],
+  },
+  {
+    id: "dependencies",
+    tabLabel: "Dependencies",
+    word: "DEPENDENCIES",
+    bgColor: "#F3DA8A",
+    caption: "Explore the technologies and dependencies powering your project.",
+    central: {
+      src: "/blendy/dependencies/central.webp",
+      alt: "Dependency stack showing next, react, @google/genai, @octokit/rest, and mermaid packages",
+      width: 400,
+      height: 516,
+      top: 176,
+    },
+    shadows: [
+      { x: 280, y: 582, width: 150, height: 28 },
+      { x: 520, y: 696, width: 400, height: 42 },
+      { x: 952, y: 344, width: 140, height: 24 },
+      { x: 960, y: 694, width: 152, height: 26 },
+    ],
+    floating: [
+      {
+        id: "deps-f1",
+        src: "/blendy/dependencies/float-1.webp",
+        alt: "react v19.2.4 package card",
+        x: 383,
+        y: 178,
+        width: 128,
+        baseRotation: -5,
+        durationSec: 3.4,
+        delaySec: -1.4,
+      },
+      {
+        id: "deps-f2",
+        src: "/blendy/dependencies/float-2.webp",
+        alt: "next v16.2.11 package card",
+        x: 960,
+        y: 232,
+        width: 138,
+        baseRotation: 5,
+        durationSec: 4.6,
+        delaySec: -3.0,
+      },
+      {
+        id: "deps-f3",
+        src: "/blendy/dependencies/float-3.webp",
+        alt: "package-lock.json dependency lockfile card",
+        x: 285,
+        y: 478,
+        width: 146,
+        baseRotation: -4,
+        durationSec: 3.9,
+        delaySec: -0.5,
+      },
+      {
+        id: "deps-f4",
+        src: "/blendy/dependencies/float-4.webp",
+        alt: "octokit REST API package card",
+        x: 1225,
+        y: 455,
+        width: 136,
+        baseRotation: 6,
+        durationSec: 4.4,
+        delaySec: -2.1,
+      },
+      {
+        id: "deps-f5",
+        src: "/blendy/dependencies/float-5.webp",
+        alt: "threeui v1.2.0 package card",
+        x: 968,
+        y: 590,
+        width: 132,
+        baseRotation: -3,
+        durationSec: 3.7,
+        delaySec: -3.6,
+      },
+    ],
+    corners: [
+      {
+        id: "deps-c1",
+        src: "/blendy/dependencies/corner-1.webp",
+        alt: "",
+        x: -15,
+        y: 590,
+        width: 255,
+        baseRotation: -7,
+        durationSec: 4.8,
+        delaySec: -1.1,
+      },
+      {
+        id: "deps-c2",
+        src: "/blendy/dependencies/corner-2.webp",
+        alt: "",
+        x: 1282,
+        y: 40,
+        width: 200,
+        baseRotation: 8,
+        durationSec: 4.0,
+        delaySec: -2.4,
+      },
+    ],
+  },
+  {
+    id: "insights",
+    tabLabel: "Insights",
+    word: "INSIGHTS",
+    bgColor: "#F2AFC0",
+    caption: "Turn repository complexity into clear, actionable insights.",
+    central: {
+      src: "/blendy/insights/central.webp",
+      alt: "Intelligence report slab showing Health Index, Complexity Tier, Important Files, Learning Path, Interview Prep, and Export formats",
+      width: 400,
+      height: 516,
+      top: 176,
+    },
+    shadows: [
+      { x: 280, y: 582, width: 150, height: 28 },
+      { x: 520, y: 696, width: 400, height: 42 },
+      { x: 952, y: 344, width: 140, height: 24 },
+      { x: 960, y: 694, width: 152, height: 26 },
+    ],
+    floating: [
+      {
+        id: "ins-f1",
+        src: "/blendy/insights/float-1.webp",
+        alt: "Health 0-100 gauge tile",
+        x: 383,
+        y: 178,
+        width: 128,
+        baseRotation: -5,
+        durationSec: 3.5,
+        delaySec: -2.0,
+      },
+      {
+        id: "ins-f2",
+        src: "/blendy/insights/float-2.webp",
+        alt: "Complexity tier indicator tile",
+        x: 960,
+        y: 232,
+        width: 138,
+        baseRotation: 5,
+        durationSec: 4.1,
+        delaySec: -0.9,
+      },
+      {
+        id: "ins-f3",
+        src: "/blendy/insights/float-3.webp",
+        alt: "Pinned important files marker",
+        x: 285,
+        y: 478,
+        width: 146,
+        baseRotation: -4,
+        durationSec: 4.7,
+        delaySec: -3.3,
+      },
+      {
+        id: "ins-f4",
+        src: "/blendy/insights/float-4.webp",
+        alt: "Onboarding learning path guide tile",
+        x: 1225,
+        y: 455,
+        width: 136,
+        baseRotation: 6,
+        durationSec: 3.8,
+        delaySec: -1.5,
+      },
+      {
+        id: "ins-f5",
+        src: "/blendy/insights/float-5.webp",
+        alt: "Markdown, JSON, and PDF export badge",
+        x: 968,
+        y: 590,
+        width: 132,
+        baseRotation: -3,
+        durationSec: 4.3,
+        delaySec: -2.7,
+      },
+    ],
+    corners: [
+      {
+        id: "ins-c1",
+        src: "/blendy/insights/corner-1.webp",
+        alt: "",
+        x: -15,
+        y: 590,
+        width: 255,
+        baseRotation: -9,
+        durationSec: 4.5,
+        delaySec: -1.8,
+      },
+      {
+        id: "ins-c2",
+        src: "/blendy/insights/corner-2.webp",
+        alt: "",
+        x: 1282,
+        y: 40,
+        width: 200,
+        baseRotation: 10,
+        durationSec: 3.6,
+        delaySec: -0.4,
+      },
+    ],
+  },
+];
+

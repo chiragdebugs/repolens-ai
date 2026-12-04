@@ -1,0 +1,432 @@
+.blendy-root {
+  --u: 1px;
+  --n: clamp(0.5px, min(calc(100vw / 1440), calc(100vh / 900)), 1.3px);
+  --frame-offset-y: 0px;
+  position: relative;
+  width: 100vw;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100svh;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.blendy-slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  z-index: 0;
+  will-change: clip-path;
+}
+
+.blendy-slide[data-state="active"] {
+  visibility: visible;
+  z-index: 2;
+}
+
+.blendy-slide[data-state="incoming"] {
+  visibility: visible;
+  z-index: 2;
+}
+
+.blendy-slide[data-state="outgoing"] {
+  visibility: visible;
+  z-index: 3;
+}
+
+/* Exact 1440 x 900 centered design frame */
+.blendy-frame {
+  position: absolute;
+  width: calc(1440 * var(--u));
+  height: calc(900 * var(--u));
+  left: calc(50% - 720 * var(--u));
+  top: calc(50% - 450 * var(--u) + var(--frame-offset-y));
+  pointer-events: none;
+}
+
+.blendy-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* 1. Word Layer */
+.blendy-layer--word {
+  z-index: 1;
+}
+
+.blendy-word {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  opacity: 0.96;
+}
+
+/* 2. Shadow Layer */
+.blendy-layer--shadows {
+  z-index: 2;
+}
+
+.blendy-shadow {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgba(60, 40, 80, 0.22), transparent);
+  filter: blur(calc(4 * var(--u)));
+}
+
+/* 3. Central Object Layer */
+.blendy-layer--central {
+  z-index: 3;
+}
+
+.blendy-central-img {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+/* 4. Floating Foreground Layer */
+.blendy-layer--floating {
+  z-index: 4;
+}
+
+/* 5. Blurred Corner Layer */
+.blendy-layer--corners {
+  z-index: 5;
+}
+
+.blendy-anchor {
+  position: absolute;
+  pointer-events: none;
+}
+
+.blendy-bob {
+  width: 100%;
+  animation: blendy-bob-kf var(--bob-dur, 4s) ease-in-out var(--bob-delay, 0s) infinite alternate;
+  will-change: transform;
+}
+
+.blendy-corner-blur {
+  filter: blur(calc(9 * var(--u)));
+}
+
+.blendy-anchor img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@keyframes blendy-bob-kf {
+  from {
+    transform: translate3d(0, calc(-7 * var(--u)), 0) rotate(var(--rot-a, -3deg));
+  }
+  to {
+    transform: translate3d(0, calc(7 * var(--u)), 0) rotate(var(--rot-b, 3deg));
+  }
+}
+
+/* Supporting Slide Copy */
+.blendy-caption {
+  position: absolute;
+  left: 50%;
+  bottom: calc(96 * var(--n));
+  transform: translateX(-50%);
+  z-index: 12;
+  width: min(calc(620 * var(--n)), calc(100vw - 48px));
+  margin: 0;
+  text-align: center;
+  color: rgba(20, 18, 28, 0.78);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: calc(17 * var(--n));
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+
+/* Fixed Navigation Layer Above All Slides */
+.blendy-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.blendy-header {
+  position: absolute;
+  top: calc(26 * var(--n));
+  left: calc(50 * var(--n));
+  right: calc(50 * var(--n));
+  height: calc(50 * var(--n));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffffff;
+  pointer-events: auto;
+}
+
+.blendy-ui-reveal {
+  opacity: 0;
+  translate: 0 14px;
+  transition: opacity 1000ms cubic-bezier(0.22, 0.8, 0.3, 1),
+    translate 1000ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.blendy-ui[data-revealed="true"] .blendy-ui-reveal {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.blendy-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--n));
+  height: calc(51 * var(--n));
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: calc(20 * var(--n));
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.blendy-logo-mark {
+  width: calc(32 * var(--n));
+  height: calc(32 * var(--n));
+  flex-shrink: 0;
+}
+
+.blendy-tabs-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.blendy-tabs {
+  display: flex;
+  align-items: center;
+  gap: calc(88 * var(--n));
+}
+
+.blendy-tab {
+  position: relative;
+  padding: calc(6 * var(--n)) 0;
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: calc(21 * var(--n));
+  font-weight: 600;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: color 250ms ease;
+  white-space: nowrap;
+}
+
+.blendy-tab:hover,
+.blendy-tab[aria-current="true"] {
+  color: #ffffff;
+}
+
+.blendy-tab-underline {
+  position: absolute;
+  left: 0;
+  bottom: calc(-2 * var(--n));
+  height: 2px;
+  border-radius: 2px;
+  background: #ffffff;
+  transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+    width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+}
+
+.blendy-right-nav {
+  display: flex;
+  align-items: center;
+  gap: calc(22 * var(--n));
+}
+
+.blendy-right-link {
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  font-size: calc(18 * var(--n));
+  font-weight: 500;
+  padding: calc(6 * var(--n)) 0;
+  transition: color 200ms ease;
+  white-space: nowrap;
+}
+
+.blendy-right-link:hover {
+  color: #ffffff;
+}
+
+/* Bottom Controls */
+.blendy-cta {
+  position: absolute;
+  left: 50%;
+  bottom: calc(36 * var(--n));
+  transform: translateX(-50%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(10 * var(--n)) calc(16 * var(--n));
+  font-size: calc(21 * var(--n));
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #ffffff;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.65);
+  transition: border-color 200ms ease, opacity 200ms ease;
+}
+
+.blendy-cta:hover {
+  border-color: #ffffff;
+}
+
+.blendy-arrow {
+  position: absolute;
+  bottom: calc(30 * var(--n));
+  width: calc(52 * var(--n));
+  height: calc(52 * var(--n));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: 9999px;
+  transition: background-color 200ms ease;
+}
+
+.blendy-arrow:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.blendy-arrow--prev {
+  left: calc(36 * var(--n));
+}
+
+.blendy-arrow--next {
+  right: calc(36 * var(--n));
+}
+
+.blendy-arrow svg {
+  width: calc(28 * var(--n));
+  height: calc(28 * var(--n));
+}
+
+/* Mobile Mode (<= 820px or portrait, excluding short landscape phones) */
+.blendy-root[data-mobile="true"] .blendy-header {
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  height: 40px;
+}
+
+.blendy-root[data-mobile="true"] .blendy-logo {
+  height: 34px;
+  font-size: 16px;
+  gap: 8px;
+}
+
+.blendy-root[data-mobile="true"] .blendy-logo-mark {
+  width: 24px;
+  height: 24px;
+}
+
+.blendy-root[data-mobile="true"] .blendy-tabs-wrap {
+  position: fixed;
+  top: 52px;
+  left: 20px;
+  right: 20px;
+  justify-content: center;
+}
+
+.blendy-root[data-mobile="true"] .blendy-tabs {
+  gap: 22px;
+}
+
+.blendy-root[data-mobile="true"] .blendy-tab {
+  font-size: 15px;
+  padding: 4px 0;
+}
+
+.blendy-root[data-mobile="true"] .blendy-tab-underline {
+  bottom: -2px;
+}
+
+.blendy-root[data-mobile="true"] .blendy-right-nav {
+  gap: 10px;
+}
+
+.blendy-root[data-mobile="true"] .blendy-right-link {
+  font-size: 15px;
+  padding: 4px 0;
+}
+
+.blendy-root[data-mobile="true"] .blendy-caption {
+  bottom: 70px;
+  width: calc(100vw - 44px);
+  font-size: 14px;
+}
+
+.blendy-root[data-mobile="true"] .blendy-cta {
+  bottom: 22px;
+  font-size: 15px;
+  padding: 8px 12px;
+}
+
+.blendy-root[data-mobile="true"] .blendy-arrow {
+  width: 48px;
+  height: 48px;
+  bottom: 12px;
+}
+
+.blendy-root[data-mobile="true"] .blendy-arrow--prev {
+  left: 8px;
+}
+
+.blendy-root[data-mobile="true"] .blendy-arrow--next {
+  right: 8px;
+}
+
+.blendy-root[data-mobile="true"] .blendy-arrow svg {
+  width: 24px;
+  height: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blendy-bob {
+    animation: none !important;
+    transform: rotate(var(--rot-base, 0deg));
+  }
+  .blendy-tab-underline,
+  .blendy-ui-reveal {
+    transition: none !important;
+  }
+  .blendy-ui-reveal {
+    opacity: 1 !important;
+    translate: 0 0 !important;
+  }
+}
+

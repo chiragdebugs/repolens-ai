@@ -1,64 +1,99 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Activity, ShieldCheck, AlertTriangle } from "lucide-react";
+import { Activity, AlertTriangle, ShieldCheck } from "lucide-react";
 
 export function HealthScore({ score }: { score: number }) {
-  let color = "text-[#2E9B68]";
-  let strokeColor = "#2E9B68";
-  let Icon = ShieldCheck;
-  let status = "Excellent";
+  const clampedScore = Math.max(
+    0,
+    Math.min(100, Number.isFinite(score) ? Math.round(score) : 0)
+  );
 
-  if (score < 50) {
-    color = "text-[#D64545]";
-    strokeColor = "#D64545";
+  let badgeClass =
+    "text-[#246847] bg-[#b4d58a]/30 border-[#246847]/30 dark:text-[#b4d58a] dark:bg-[#b4d58a]/15 dark:border-[#b4d58a]/30";
+  let strokeColor = "#246847";
+  let Icon = ShieldCheck;
+  let status = "Strong Hygiene";
+
+  if (clampedScore < 50) {
+    badgeClass =
+      "text-[#9e334d] bg-[#f2afc0]/35 border-[#9e334d]/30 dark:text-[#f2afc0] dark:bg-[#f2afc0]/15 dark:border-[#f2afc0]/30";
+    strokeColor = "#9e334d";
     Icon = AlertTriangle;
-    status = "Needs Improvement";
-  } else if (score < 80) {
-    color = "text-[#D8892F]";
-    strokeColor = "#D8892F";
+    status = "Needs Attention";
+  } else if (clampedScore < 80) {
+    badgeClass =
+      "text-[#8f6214] bg-[#f3da8a]/40 border-[#8f6214]/30 dark:text-[#f3da8a] dark:bg-[#f3da8a]/15 dark:border-[#f3da8a]/30";
+    strokeColor = "#8f6214";
     Icon = Activity;
-    status = "Good";
+    status = "Healthy Baseline";
   }
 
+  const radius = 34;
+  const circumference = 2 * Math.PI * radius;
+  const targetOffset = circumference * (1 - clampedScore / 100);
+
   return (
-    <div className="bg-[#FFFFFF] dark:bg-[#202024] rounded-[24px] p-6 border border-black/[0.07] dark:border-white/[0.08] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_2px_8px_-2px_rgba(0,0,0,0.04)] relative overflow-hidden flex items-center justify-between h-full">
-      <div className="flex flex-col gap-1">
-        <span className="text-[11px] font-mono uppercase tracking-wider text-[#777A80]">QUALITY METRIC</span>
-        <h3 className="text-lg font-bold text-[#232427] dark:text-[#ECEDEE] flex items-center gap-2">
-          Health Score
-          <Icon className={`w-4 h-4 ${color}`} strokeWidth={1.5} />
-        </h3>
-        <p className="text-sm font-medium text-[#55575C] dark:text-[#777A80]">{status}</p>
+    <div className="p-6 flex items-center justify-between gap-5 h-full bg-card">
+      <div className="flex flex-col justify-between gap-3 min-w-0">
+        <div>
+          <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-muted-foreground block mb-1">
+            Health Index
+          </span>
+          <h3 className="text-base font-semibold text-foreground">
+            Repository Hygiene
+          </h3>
+          <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+            Assessed from docs clarity, test signals, CI configs, and project structure.
+          </p>
+        </div>
+
+        <span
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono border w-fit ${badgeClass}`}
+        >
+          <Icon className="w-3.5 h-3.5" strokeWidth={1.75} />
+          {status}
+        </span>
       </div>
 
       <div className="relative w-22 h-22 flex items-center justify-center shrink-0">
-        <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-          <path
-            className="text-black/[0.06] dark:text-white/[0.06]"
-            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+        <svg
+          className="w-full h-full -rotate-90"
+          viewBox="0 0 80 80"
+          aria-hidden="true"
+        >
+          <circle
+            cx="40"
+            cy="40"
+            r={radius}
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.5"
+            strokeWidth="5"
+            className="text-border"
           />
-          <motion.path
-            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+          <motion.circle
+            cx="40"
+            cy="40"
+            r={radius}
             fill="none"
             stroke={strokeColor}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeDasharray={`${score}, 100`}
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: score / 100 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
+            strokeWidth="5"
+            strokeLinecap="square"
+            strokeDasharray={circumference}
+            initial={{ strokeDashoffset: circumference }}
+            animate={{ strokeDashoffset: targetOffset }}
+            transition={{ duration: 0.85, ease: "easeOut" }}
           />
         </svg>
-        <div className="absolute flex flex-col items-center justify-center">
-          <span className="text-2xl font-bold text-[#232427] dark:text-[#ECEDEE] leading-none">{score}</span>
-          <span className="text-[10px] text-[#777A80] font-mono mt-0.5">/100</span>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-xl font-semibold tabular-nums font-mono text-foreground leading-none">
+            {clampedScore}
+          </span>
+          <span className="text-[10px] font-mono text-muted-foreground mt-0.5">
+            /100
+          </span>
         </div>
       </div>
     </div>
   );
 }
-

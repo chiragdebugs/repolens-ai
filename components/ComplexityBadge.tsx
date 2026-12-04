@@ -1,49 +1,87 @@
-import { Layers, Zap, BrainCircuit, Building2 } from "lucide-react";
+import { BrainCircuit, Building2, Layers, Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface ComplexityProps {
   level: "Beginner" | "Intermediate" | "Advanced" | "Enterprise" | string;
   explanation: string;
 }
 
+const TIERS = ["Beginner", "Intermediate", "Advanced", "Enterprise"] as const;
+
 export function ComplexityBadge({ level, explanation }: ComplexityProps) {
-  let badgeColor = "text-[#2563EB] bg-[#2563EB]/10 border-[#2563EB]/20";
+  let badgeColor =
+    "text-[#4e397e] dark:text-[#c2b0dc] bg-[#c2b0dc]/25 dark:bg-[#c2b0dc]/15 border-[#4e397e]/25 dark:border-[#c2b0dc]/30";
+  let fillClass = "bg-[#4e397e] dark:bg-[#c2b0dc]";
   let Icon = Layers;
+  let activeTierIndex = 1;
 
   switch (level) {
     case "Beginner":
-      badgeColor = "text-[#2E9B68] bg-[#2E9B68]/10 border-[#2E9B68]/20";
+      badgeColor =
+        "text-[#246847] dark:text-[#b4d58a] bg-[#b4d58a]/30 dark:bg-[#b4d58a]/15 border-[#246847]/30 dark:border-[#b4d58a]/30";
+      fillClass = "bg-[#246847] dark:bg-[#b4d58a]";
       Icon = Zap;
+      activeTierIndex = 0;
       break;
     case "Intermediate":
-      badgeColor = "text-[#2563EB] bg-[#2563EB]/10 border-[#2563EB]/20";
+      badgeColor =
+        "text-[#4e397e] dark:text-[#c2b0dc] bg-[#c2b0dc]/25 dark:bg-[#c2b0dc]/15 border-[#4e397e]/25 dark:border-[#c2b0dc]/30";
+      fillClass = "bg-[#4e397e] dark:bg-[#c2b0dc]";
       Icon = Layers;
+      activeTierIndex = 1;
       break;
     case "Advanced":
-      badgeColor = "text-[#55575C] dark:text-[#ECEDEE] bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10";
+      badgeColor =
+        "text-[#8f6214] dark:text-[#f3da8a] bg-[#f3da8a]/40 dark:bg-[#f3da8a]/15 border-[#8f6214]/30 dark:border-[#f3da8a]/30";
+      fillClass = "bg-[#8f6214] dark:bg-[#f3da8a]";
       Icon = BrainCircuit;
+      activeTierIndex = 2;
       break;
     case "Enterprise":
-      badgeColor = "text-[#2563EB] bg-[#2563EB]/10 border-[#2563EB]/20";
+      badgeColor =
+        "text-[#9e334d] dark:text-[#f2afc0] bg-[#f2afc0]/35 dark:bg-[#f2afc0]/15 border-[#9e334d]/30 dark:border-[#f2afc0]/30";
+      fillClass = "bg-[#9e334d] dark:bg-[#f2afc0]";
       Icon = Building2;
+      activeTierIndex = 3;
       break;
   }
 
   return (
-    <div className="bg-[#FFFFFF] dark:bg-[#202024] rounded-[24px] p-6 border border-black/[0.07] dark:border-white/[0.08] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_2px_8px_-2px_rgba(0,0,0,0.04)] h-full flex flex-col justify-between">
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-[#777A80]">COMPLEXITY SPEC</span>
-          <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium border ${badgeColor}`}>
-            <Icon className="w-3.5 h-3.5" strokeWidth={1.5} />
+    <div className="p-6 h-full flex flex-col justify-between gap-4 bg-card">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+            Complexity Tier
+          </span>
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono border ${badgeColor}`}
+          >
+            <Icon className="w-3.5 h-3.5" strokeWidth={1.75} />
             {level || "Unknown"}
-          </div>
+          </span>
         </div>
-        <h3 className="text-xl font-bold text-[#232427] dark:text-[#ECEDEE] mb-2">{level} Architecture</h3>
-        <p className="text-sm text-[#55575C] dark:text-[#777A80] leading-relaxed">
-          {explanation}
-        </p>
+
+        <div className="grid grid-cols-4 gap-1" aria-hidden="true">
+          {TIERS.map((tier, idx) => (
+            <div
+              key={tier}
+              className={cn(
+                "h-1.5 transition-colors",
+                idx <= activeTierIndex ? fillClass : "bg-muted"
+              )}
+            />
+          ))}
+        </div>
+
+        <div>
+          <h3 className="text-base font-semibold text-foreground mb-1">
+            {level || "Standard"} Architecture
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            {explanation || "No complexity explanation returned."}
+          </p>
+        </div>
       </div>
     </div>
   );
 }
-

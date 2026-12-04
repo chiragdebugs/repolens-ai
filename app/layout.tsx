@@ -1,22 +1,28 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
+import "@designcodeio/threeui/style.css";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "sonner";
 
-const geistSans = Geist({
+const onestSans = localFont({
+  src: "./fonts/onest-latin.woff2",
   variable: "--font-sans",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/geist-mono-latin.woff2",
   variable: "--font-mono",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "RepoLens AI - Understand Any GitHub Repository",
-  description: "Paste any public or private GitHub repository URL and instantly receive an AI-generated architecture report.",
+  title: "RepoLens AI — Repository Architecture & Codebase Intelligence",
+  description:
+    "Explore unfamiliar codebases, uncover architectural relationships, understand dependencies and discover actionable insights with AI-powered repository intelligence.",
 };
 
 export default function RootLayout({
@@ -27,13 +33,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${onestSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-primary/10">
+      <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-[#1b1613] selection:text-[#e4e0d1] dark:selection:bg-[#ebe6d8] dark:selection:text-[#171412]">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange
         >

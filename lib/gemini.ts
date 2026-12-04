@@ -73,32 +73,45 @@ function cleanJsonResponse(text: string): Record<string, unknown> {
  */
 function formatReportData(parsed: Record<string, unknown>): ReportContent {
   const p = parsed as Partial<ReportContent>;
+  const normalizedHealth =
+    typeof p.healthScore === "number" && Number.isFinite(p.healthScore)
+      ? Math.max(0, Math.min(100, Math.round(p.healthScore)))
+      : 80;
+  const techStack = Array.isArray(p.techStack) ? p.techStack : [];
+  const dependencies = Array.isArray(p.dependencies) ? p.dependencies : [];
+  const learningPath = Array.isArray(p.learningPath) ? p.learningPath : [];
+  const importantFiles = Array.isArray(p.importantFiles) ? p.importantFiles : [];
+  const interviewQuestions = Array.isArray(p.interviewQuestions)
+    ? p.interviewQuestions
+    : [];
+  const improvements = Array.isArray(p.improvements) ? p.improvements : [];
+
   const rawMarkdown = `
 # Architecture Report
 
 ## Project Summary
 ${p.summary || "No summary provided."}
 
-## Health Score: ${p.healthScore ?? 80}/100
+## Health Score: ${normalizedHealth}/100
 
 ## Complexity: ${p.complexity?.level || "Unknown"}
 ${p.complexity?.explanation || ""}
 
 
 ## Tech Stack
-${(p.techStack || []).map((t: string) => `- ${t}`).join("\n")}
+${techStack.map((t: string) => `- ${t}`).join("\n")}
 
 ## Key Dependencies
-${(p.dependencies || []).map((d: { name: string; usage: string }) => `- **${d.name}**: ${d.usage}`).join("\n")}
+${dependencies.map((d: { name: string; usage: string }) => `- **${d.name}**: ${d.usage}`).join("\n")}
 
 ## Folder Structure
 ${p.folderStructure || ""}
 
 ## Learning Path
-${(p.learningPath || []).map((step: { path: string; reason: string }, i: number) => `${i + 1}. **${step.path}** - ${step.reason}`).join("\n")}
+${learningPath.map((step: { path: string; reason: string }, i: number) => `${i + 1}. **${step.path}** - ${step.reason}`).join("\n")}
 
 ## Important Files
-${(p.importantFiles || []).map((f: { path: string; description: string }) => `### \`${f.path}\`\n${f.description}`).join("\n\n")}
+${importantFiles.map((f: { path: string; description: string }) => `### \`${f.path}\`\n${f.description}`).join("\n\n")}
 
 ## Architecture Diagram
 \`\`\`mermaid
@@ -106,24 +119,24 @@ ${p.mermaidDiagram || ""}
 \`\`\`
 
 ## Interview Questions
-${(p.interviewQuestions || []).map((q: string) => `- ${q}`).join("\n")}
+${interviewQuestions.map((q: string) => `- ${q}`).join("\n")}
 
 ## Suggested Improvements
-${(p.improvements || []).map((imp: string) => `- ${imp}`).join("\n")}
+${improvements.map((imp: string) => `- ${imp}`).join("\n")}
   `.trim();
 
   return {
     summary: p.summary || "",
-    healthScore: p.healthScore ?? 80,
+    healthScore: normalizedHealth,
     complexity: p.complexity || { level: "Intermediate", explanation: "" },
-    techStack: p.techStack || [],
-    dependencies: p.dependencies || [],
+    techStack,
+    dependencies,
     folderStructure: p.folderStructure || "",
-    learningPath: p.learningPath || [],
-    importantFiles: p.importantFiles || [],
+    learningPath,
+    importantFiles,
     mermaidDiagram: p.mermaidDiagram || "",
-    interviewQuestions: p.interviewQuestions || [],
-    improvements: p.improvements || [],
+    interviewQuestions,
+    improvements,
     rawMarkdown,
   };
 }

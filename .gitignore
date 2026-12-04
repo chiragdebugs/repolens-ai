@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local persisted report store (used only when remote KV is unavailable on non-serverless hosts)
+/.repolens-data/

@@ -1,262 +1,229 @@
 # RepoLens AI
 
-![RepoLens AI Preview](./public/images/hero.png)
+**Understand any codebase. Discover its architecture. Turn repository complexity into actionable intelligence.**
 
-AI-powered GitHub repository intelligence platform that helps developers understand unfamiliar repositories through automated architecture analysis.
+RepoLens AI is an AI-powered GitHub repository intelligence platform built with Next.js App Router, TypeScript, `@octokit/rest`, and Google Gemini AI. It transforms any public (or token-authorized private) GitHub repository into a structured architecture dossier complete with a Mermaid topology diagram, hygiene score, dependency breakdown, priority reading order, and exportable technical spec.
+
+**Live Demo:** [repolens-ai-coral.vercel.app](https://repolens-ai-coral.vercel.app/) · **Repository:** [github.com/chiragdebugs/repolens-ai](https://github.com/chiragdebugs/repolens-ai) · **Docs:** [Architecture](./docs/ARCHITECTURE.md) · [Environment Setup](./docs/ENVIRONMENT.md)
+
+---
 
 ## Overview
 
-RepoLens AI addresses the challenge of onboarding and comprehending complex software repositories. Modern software projects often contain intricate architectures, undocumented design decisions, and deep dependency trees that require significant time investment to understand manually.
+Evaluating or onboarding onto an unfamiliar codebase is slow: engineers click through dozens of directories, piece together dependencies from scattered config manifests, hunt for entry points, and build mental architecture diagrams from scratch.
 
-This project exists to automate the initial discovery phase of repository analysis. By leveraging the GitHub REST API and Google's Gemini Large Language Model, RepoLens AI synthesizes raw codebase metadata into a structured, highly readable dashboard.
+**RepoLens AI** automates that initial discovery pass without cloning entire repositories locally. Given a GitHub URL or `owner/repo` shorthand, it inspects repository metadata, language statistics, documentation, filtered file-tree paths, and root configuration files via the GitHub REST API, then synthesizes those signals into an interactive, exportable architecture report.
 
-It is designed for software engineers, technical recruiters, open-source contributors, and engineering managers who need to quickly evaluate the architecture, health, and complexity of a codebase without manually traversing the directory tree.
+---
 
-The platform works by extracting a concise, optimized snapshot of the repository (including file structures, core configuration files, and documentation) and supplying this context to the AI model. The AI then evaluates the repository against standardized metrics, generating a deterministic JSON payload that powers a responsive analytics dashboard.
+## Key Features
 
-## Features
+- **GitHub Repository Analysis (`lib/github.ts`):** Validates GitHub repository references, inspects public repositories out of the box, and supports private repositories when `GITHUB_TOKEN` is configured on the server.
+- **Interactive Folder Structure Explorer (`components/StructureExplorer.tsx`):** Builds an expandable/collapsible directory tree strictly from paths identified during analysis alongside an architectural organization summary and direct links to the default branch on GitHub.
+- **Important File Discovery:** Highlights 3 priority files to inspect first, explaining what each file controls and linking directly to its GitHub blob view.
+- **AI-Powered Architecture Visualization (`components/MermaidViewer.tsx`):** Renders Mermaid.js system topology graphs (`securityLevel: "strict"`) with zoom controls, reset, fullscreen modal expansion, raw Mermaid source copy, and graceful raw-syntax fallback on parse failures.
+- **Technology Stack & Dependency Explorer (`components/DependencyGrid.tsx`):** Surfaces detected technologies alongside a searchable dependency inventory explaining each package's architectural role with quick copy support.
+- **Repository Health & Complexity Assessment (`components/HealthScore.tsx`, `components/ComplexityBadge.tsx`):** Reports an AI-evaluated `0–100` hygiene index (based on docs clarity, tests, CI configs, and structure) and a 4-tier complexity classification (`Beginner`, `Intermediate`, `Advanced`, `Enterprise`) with contextual explanation.
+- **Interactive Learning Path (`components/LearningPath.tsx`):** Provides a sequential 5–7 step onboarding reading list with browser-persisted completion checkboxes and progress tracking.
+- **Technical Interview Questions & Improvements (`components/InterviewQuestions.tsx`, `components/ReportDashboard.tsx`):** Generates 5–10 architecture-grounded technical interview prompts in expandable cards alongside actionable improvement suggestions.
+- **Real-Time Pipeline Progress & Exports (`app/report/`, `components/ExportMenu.tsx`):** Streams live backend stage updates over Server-Sent Events (with cancellable `AbortController`), keeps browser-local `Recent Reports` history, and exports reports to Markdown (`.md`), structured JSON (`.json`), print/save PDF, and shareable `/report/[id]` links.
 
-- **Automated Architecture Diagrams**: Dynamically generates and renders Mermaid.js system architecture graphs based on the repository structure.
-- **Repository Health Scoring**: Calculates an overall project health score (0-100) based on documentation quality, CI/CD presence, and structural organization.
-- **Complexity Assessment**: Evaluates the codebase and categorizes it into complexity tiers (Beginner, Intermediate, Advanced, Enterprise) with contextual reasoning.
-- **AI-Curated Learning Paths**: Generates a sequential, prioritized reading list of files to help developers understand the codebase efficiently.
-- **Dependency Insights**: Identifies core project dependencies and explains their specific architectural role within the application.
-- **Technical Interview Generation**: Synthesizes 5-10 technical interview questions based strictly on the detected architecture and stack.
-- **Actionable Improvements**: Recommends structural or architectural upgrades specific to the repository's current state.
-- **Export Functionality**: Supports exporting the generated analytics report to raw JSON, Markdown, or PDF formats.
-- **Private Repository Support**: Capable of analyzing private repositories provided a valid GitHub Personal Access Token is configured in the environment.
+---
 
-## Screenshots
+## Screenshots & Product Preview
 
-[Landing Page Placeholder]
+Screenshot placeholders below map to the active application routes under [`docs/screenshots/`](./docs/screenshots/). Capture real screenshots from a running local instance and save them using these filenames:
 
-[Repository Analysis Dashboard Placeholder]
+| View | Route | Planned Asset Path | Status |
+|---|---|---|---|
+| Product Showcase Landing | `/` | `docs/screenshots/landing.png` | Screenshot pending capture |
+| Developer Workbench Hero | `/report` | `docs/screenshots/workspace.png` | Screenshot pending capture |
+| Live SSE Pipeline Progress | `/report?url=...` | `docs/screenshots/analysis-progress.png` | Screenshot pending capture |
+| Repository Architecture Report | `/report/[id]` | `docs/screenshots/report-dashboard.png` | Screenshot pending capture |
+| Mermaid Architecture Topology | `/report/[id]#architecture` | `docs/screenshots/architecture-diagram.png` | Screenshot pending capture |
 
-[Generated Report Placeholder]
-
-[Repository Health Dashboard Placeholder]
-
-## Live Demo:
-https://repolens-ai-coral.vercel.app/
-
-## Technology Stack
-
-### Frontend
-- Next.js 15 (App Router)
-- React 19
-- Tailwind CSS
-- Framer Motion
-- Lucide React
-
-### Backend
-- Next.js API Routes (Serverless Functions)
-- Node.js
-
-### AI
-- Google Gemini (`gemini-2.5-flash` model)
-- `@google/genai` SDK
-
-### External APIs
-- GitHub REST API (`@octokit/rest`)
-
-### Deployment
-- Vercel
-
-## Architecture
-
-The application follows a standard Next.js monolithic architecture leveraging the App Router paradigm. 
-
-### Frontend
-The client application is built with React Server Components where applicable, shifting to Client Components for interactive dashboard elements (e.g., Framer Motion animations, Mermaid.js rendering, and export utilities). The UI is strictly governed by Tailwind CSS utility classes.
-
-### Backend and API Routes
-The backend consists of a single serverless API route (`/api/analyze`). This route handles request validation, external API orchestration, and error propagation. By keeping the AI orchestration on the server, API keys and access tokens are never exposed to the client.
-
-### AI Service
-The AI service utilizes the Gemini 2.5 Flash model. It is designed to strictly return validated JSON payloads. The service layer includes configurable timeouts, exponential backoff, and retry logic to ensure high availability.
-
-### GitHub API Integration
-The GitHub integration layer uses the official Octokit SDK to interface with the GitHub REST API. It performs sequential and parallel requests to gather metadata, file trees, and configuration files.
-
-### Data Flow
-1. Client submits a repository URL.
-2. The `useAnalyze` hook triggers a POST request to `/api/analyze`.
-3. The server validates and parses the URL.
-4. The server requests repository metadata, language statistics, file trees, and specific configuration files from GitHub.
-5. The extracted data is condensed into an optimized prompt payload.
-6. The payload is sent to the Gemini API.
-7. Gemini returns a structured JSON string.
-8. The server parses the JSON and returns the formatted data to the client.
-9. The client updates the application state and mounts the dashboard components.
+---
 
 ## How It Works
 
-1. User enters a GitHub repository URL
-2. Application validates the URL and parses the owner and repository names
-3. Repository metadata, file trees, and configs are fetched using GitHub REST API
-4. Relevant repository information is extracted and truncated to fit context windows
-5. Optimized context is sent to Gemini 2.5 Flash via a highly structured prompt
-6. AI generates structured repository insights returning a deterministic JSON object
-7. Results are parsed and displayed within the responsive client dashboard
+1. **Submit a GitHub Repository:** Enter a repository URL or `owner/repo` shorthand on `/report` using `RepoInput` (`facebook/react`, `vercel/next.js`, `chiragdebugs/repolens-ai`, etc.).
+2. **Validate the Reference:** Client validation normalizes `github.com` / `owner/repo` inputs and rejects profile-only or malformed URLs; the backend `parseGithubUrl()` re-validates on `POST /api/analyze`.
+3. **Retrieve Metadata & Key Files (`lib/github.ts`):** `@octokit/rest` fetches repository info, language bytes, README (truncated to `15,000` chars), the recursive default-branch tree (filtered of `node_modules/`, `.git/`, `dist/`, `build/`, capped at `1,000` paths), and up to `16` root config manifests (`package.json`, `tsconfig.json`, `Cargo.toml`, `pyproject.toml`, `Dockerfile`, etc., truncated to `5,000` chars each).
+4. **Build Prompt Snapshot (`lib/parser.ts`):** `generatePrompt()` serializes metadata, top 5 languages, truncated README, tree paths, and root configuration contents into a JSON-constrained prompt.
+5. **Synthesize Intelligence Report (`lib/gemini.ts`):** `@google/genai` (default `gemini-2.5-flash`) generates the structured `ReportContent` JSON with multi-key rate-limit cooldown rotation and Groq (`GROQ_API_KEY`) fallback.
+6. **Persist & Verify Report (`lib/db.ts`):** Saves the report to Vercel KV with read-after-write verification (or `.repolens-data/` + shared `globalThis` cache on non-serverless Node hosts). If remote KV is unavailable on stateless serverless hosts, `/api/analyze` returns `{ info, report }` directly so the report renders inline without redirecting to a 404.
+7. **Explore & Export (`/report/[id]`):** Inspect interactive sections, track onboarding files, copy prompts, and export the dossier as Markdown, JSON, or PDF.
 
-## Installation
+---
 
-### Clone repository
-```bash
-git clone https://github.com/chiragdebugs/repolens-ai.git
-cd repolens-ai
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| **Frontend** | Next.js `16.2.11` (App Router), React `19.2.4`, TypeScript `^5`, Tailwind CSS `^4` (`@tailwindcss/typography`), Framer Motion, Lucide React, Sonner, `next-themes`, `@designcodeio/threeui` (shared CSS) |
+| **Visualization & Content** | Mermaid `^11.16.0`, `react-markdown` |
+| **Backend & API** | Next.js Route Handlers (`app/api/analyze/route.ts`, Node.js runtime with JSON & `text/event-stream` SSE responses) |
+| **External Integrations** | GitHub REST API (`@octokit/rest`), Google Gemini AI (`@google/genai`), Groq Chat Completions API (fallback) |
+| **Persistence & Infrastructure** | Vercel KV / Upstash Redis (`@vercel/kv`), local `.repolens-data/` JSON store on non-serverless hosts, browser `localStorage` for history & reading progress |
+
+---
+
+## Architecture
+
+Full runtime contracts and persistence details are documented in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
+
+```mermaid
+flowchart LR
+  User["User Browser (/report)"] -->|"POST /api/analyze (JSON or SSE)"| Frontend["Next.js Frontend"]
+  Frontend -->|"Request"| API["Analysis API (app/api/analyze)"]
+  API -->|"Check/Save Cache"| DB["Persistence (lib/db.ts: Vercel KV / .repolens-data)"]
+  API -->|"Metadata, Tree, Configs"| GitHub["GitHub Integration (lib/github.ts)"]
+  GitHub -->|"RepoData Snapshot"| Parser["Repository Parser (lib/parser.ts)"]
+  Parser -->|"Structured JSON Prompt"| AI["Gemini AI + Groq Fallback (lib/gemini.ts)"]
+  AI -->|"ReportContent"| API
+  DB -->|"Verified ID -> /report/[id] or inline fallback"| Report["Generated Report Dashboard"]
 ```
 
-### Install dependencies
-```bash
-npm install
-```
-
-### Configure environment variables
-Copy the example environment file and populate it with your credentials:
-```bash
-cp .env.example .env.local
-```
-
-### Run development server
-```bash
-npm run dev
-```
-Navigate to `http://localhost:3000` to view the application.
-
-## Environment Variables
-
-The application requires specific environment variables to function correctly.
-
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `GITHUB_TOKEN` | A GitHub Personal Access Token (PAT). Required to bypass strict API rate limits and to allow the application to analyze private repositories. Requires `repo` scope for private access. | Yes |
-| `GEMINI_API_KEY` | An API key from Google AI Studio. Used to authenticate requests to the Gemini model for architecture analysis. | Yes |
-| `GEMINI_MODEL` | Specifies the exact Gemini model to use. Defaults to `gemini-2.5-flash` if not provided. | No |
-
-### Example `.env.local`
-```env
-GITHUB_TOKEN=ghp_your_github_personal_access_token_here
-GEMINI_API_KEY=AIzaSyYour_gemini_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
-```
+---
 
 ## Project Structure
 
-- `app/`
-  - Contains the Next.js App Router structure, including pages, layouts, and global CSS. Also houses the serverless API routes under `app/api/`.
-- `components/`
-  - Contains all reusable React components. Divided into specialized UI elements such as `HealthScore.tsx`, `MermaidViewer.tsx`, and `DependencyGrid.tsx`.
-- `lib/`
-  - Contains core business logic, utility functions, external API integrations (`github.ts`, `gemini.ts`), prompt generation logic (`parser.ts`), and global TypeScript interfaces (`types.ts`).
-- `hooks/`
-  - Contains custom React hooks, specifically `useAnalyze.ts` for managing the asynchronous state of the analysis API call.
-- `public/`
-  - Contains static assets like images, icons, and fonts served directly by Next.js.
-
-## API
-
-### `POST /api/analyze`
-
-**Purpose**: Orchestrates the fetching of GitHub data and generation of the AI architecture report.
-
-**Request Body**:
-```json
-{
-  "url": "https://github.com/facebook/react"
-}
+```text
+repolens-ai/
+├── app/
+│   ├── api/analyze/route.ts       # Analysis API route (JSON + SSE stream modes)
+│   ├── fonts/                     # Local Onest & Geist Mono variable fonts (.woff2)
+│   ├── report/
+│   │   ├── page.tsx               # SSR workspace & live pipeline entrypoint
+│   │   └── [id]/
+│   │       ├── page.tsx           # Persisted report SSR dossier page
+│   │       └── not-found.tsx      # Recovery view for missing/expired report IDs
+│   ├── globals.css                # Editorial theme tokens & typography rules
+│   ├── layout.tsx                 # Root layout, local fonts & theme provider
+│   └── page.tsx                   # Full-viewport showcase landing route (/)
+├── components/
+│   ├── blendy/                    # 4-slide landing showcase, CSS & slide config
+│   ├── workspace/                 # Editorial workbench hero, interactive specimen & client flow
+│   ├── ComplexityBadge.tsx        # 4-tier complexity assessment card
+│   ├── DependencyGrid.tsx         # Filterable dependency inventory
+│   ├── ExportMenu.tsx             # Share link, Markdown, JSON & print PDF actions
+│   ├── HealthScore.tsx            # Animated 0–100 hygiene gauge
+│   ├── InterviewQuestions.tsx     # Expandable interview prompt cards
+│   ├── LearningPath.tsx           # Persistent reading checklist
+│   ├── MarkdownViewer.tsx         # Formatted architecture spec & raw copy
+│   ├── MermaidViewer.tsx          # Strict-mode Mermaid graph with zoom & expand modal
+│   ├── RepoCard.tsx               # Repository metadata & star/fork/issue strip
+│   ├── RepoInput.tsx              # Validated GitHub URL / owner/repo input
+│   ├── ReportDashboard.tsx        # Main report layout & scroll-spy navigation
+│   └── StructureExplorer.tsx      # Collapsible tree & top entry files list
+├── docs/
+│   ├── ARCHITECTURE.md            # System architecture & data contracts
+│   ├── ENVIRONMENT.md             # Environment variable & persistence guide
+│   └── screenshots/               # Directory for captured application screenshots
+├── lib/
+│   ├── db.ts                      # Vercel KV + non-serverless disk persistence
+│   ├── gemini.ts                  # Gemini key rotation & Groq fallback engine
+│   ├── github.ts                  # Octokit repository fetcher & URL parser
+│   ├── parser.ts                  # Context truncation & prompt builder
+│   ├── recentReports.ts           # Browser localStorage recent-report store
+│   └── types.ts                   # Shared TypeScript interfaces
+├── public/blendy/                 # Transparent WebP assets for landing slides
+├── .env.example                   # Environment template with placeholders
+├── CHANGELOG.md                   # Verified repository change log
+├── CONTRIBUTING.md                # Development & PR guidelines
+├── SECURITY.md                    # Vulnerability reporting & security notes
+└── package.json                   # Dependencies and npm scripts
 ```
 
-**Successful Response (200 OK)**:
-```json
-{
-  "info": {
-    "owner": "facebook",
-    "repo": "react",
-    "stars": 200000,
-    ...
-  },
-  "report": {
-    "healthScore": 95,
-    "complexity": { ... },
-    "mermaidDiagram": "...",
-    ...
-  }
-}
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js 20+** and **npm**
+- A **Google Gemini API key** (`GEMINI_API_KEY`)
+- A **GitHub Personal Access Token** (`GITHUB_TOKEN`) — recommended to avoid unauthenticated GitHub REST rate limits (`60 req/hr`) and required for private repositories
+
+### Setup
+
+```bash
+git clone https://github.com/chiragdebugs/repolens-ai.git
+cd repolens-ai
+npm install
+cp .env.example .env.local
 ```
 
-**Error Responses**:
-- `400 Bad Request`: Returned if the URL is missing, invalid, or belongs to a user profile rather than a repository.
-- `404 Not Found`: Returned if the repository does not exist or if the provided `GITHUB_TOKEN` lacks permissions to view the private repository.
-- `500 Internal Server Error`: Returned if the GitHub API rate limits are exceeded or the AI generation fails.
+Add your keys inside `.env.local`, then start the development server. Never commit `.env.local`.
 
-## Performance
+---
 
-RepoLens AI is designed to minimize token consumption and reduce latency during the AI analysis phase.
+## Environment Variables
 
-- **Repository Metadata**: Basic statistics (stars, forks, open issues) are retrieved via standard REST endpoints rather than cloning the repository.
-- **README Truncation**: The repository README is fetched and strictly truncated to the first 15,000 characters to provide high-level context without wasting context windows on extensive changelogs.
-- **Folder Structure Extraction**: The file tree is retrieved using the Git Tree API. The output is aggressively filtered to remove noisy directories (`node_modules`, `.git`, `dist`, `build`) and capped at 1,000 files.
-- **Configuration File Extraction**: Instead of parsing source code, the system selectively fetches standard configuration files (`package.json`, `docker-compose.yml`, `Cargo.toml`, etc.). These files are capped at 5,000 characters each.
-- **Prompt Optimization**: The prompt instructs the model to return raw JSON directly, avoiding conversational overhead.
+All environment variables are read exclusively on the server. See [docs/ENVIRONMENT.md](./docs/ENVIRONMENT.md) and [`.env.example`](./.env.example) for details.
 
-The full repository source code is never downloaded or sent to the AI model. This approach ensures rapid response times, adheres to strict token limits, and respects data privacy.
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `GITHUB_TOKEN` | Recommended (Required for private repos) | — | GitHub PAT for higher REST API rate limits and private repository access (`repo` scope). |
+| `GEMINI_API_KEY` | Required (unless `GEMINI_API_KEYS` or `GROQ_API_KEY` set) | — | Google Gemini API key or comma-separated keys for automatic rotation. |
+| `GEMINI_API_KEYS` | Optional | — | Alternative key pool variable checked ahead of `GEMINI_API_KEY`. |
+| `GEMINI_MODEL` | Optional | `gemini-2.5-flash` | Overrides the primary Gemini model tried first. |
+| `GROQ_API_KEY` | Optional | — | Groq API key used automatically if all Gemini attempts fail. |
+| `KV_REST_API_URL` | Required for shared `/report/[id]` links on Vercel | — | Vercel KV / Upstash Redis REST URL. |
+| `KV_REST_API_TOKEN` | Required for shared `/report/[id]` links on Vercel | — | Vercel KV / Upstash Redis REST token. |
 
-## Error Handling
+---
 
-The application implements rigorous error handling across the stack:
+## Running Locally
 
-- **Invalid Repository URL**: Custom regex and parsing logic detects invalid URLs or user profile URLs, immediately returning a `400 Bad Request` with a descriptive message before hitting external APIs.
-- **Private Repositories / 404s**: If the GitHub API returns a 404 Not Found, the backend intercepts this and returns a clear message advising the user to verify their `GITHUB_TOKEN` permissions.
-- **GitHub API Failures**: Non-critical GitHub API failures (e.g., missing configuration files or missing READMEs) are caught and ignored, allowing the analysis to proceed with partial data.
-- **Gemini Failures**: The AI integration utilizes standard `try/catch` blocks. If the model returns malformed JSON or an empty string, the system throws an internal error.
-- **Timeouts**: The AI request is wrapped in an `AbortController` with a strict 45-second timeout to prevent serverless function hanging.
-- **Rate Limits**: The backend relies on the authenticated `GITHUB_TOKEN` to drastically increase the base GitHub API rate limits. Failed AI attempts implement exponential backoff.
+All commands map directly to [`package.json`](./package.json):
+
+```bash
+npm run dev        # Start development server at http://localhost:3000
+npm run build      # Create optimized Next.js production build
+npm run start      # Start production server after building
+npm run typecheck  # Run TypeScript check (tsc --noEmit)
+npm run lint       # Run ESLint across the repository
+```
+
+---
 
 ## Deployment
 
-The repository is optimized for deployment on Vercel.
+RepoLens AI runs on **Vercel** or any self-hosted **Node.js 20+** runtime (`app/api/analyze/route.ts` sets `maxDuration = 60` for Vercel Functions):
 
-1. Push the code to a GitHub repository.
-2. Log in to Vercel and select **Add New Project**.
-3. Import the repository.
-4. In the configuration step, expand the **Environment Variables** section.
-5. Add `GITHUB_TOKEN` and `GEMINI_API_KEY` with their respective values.
-6. Click **Deploy**.
+1. Connect the repository in Vercel or your Node host.
+2. Configure `GEMINI_API_KEY`, `GITHUB_TOKEN`, and optional `GROQ_API_KEY` / `GEMINI_MODEL` in deployment environment variables.
+3. For persistent, shareable `/report/[id]` URLs in serverless production (Vercel), provision **Vercel KV / Upstash Redis** and set `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+   - Note: Without active KV credentials in a serverless multi-instance deployment, `POST /api/analyze` falls back to returning report data inline instead of issuing `/report/[id]` links across unshared instances.
 
-## Future Roadmap
+---
 
-- GitHub Profile Analysis
-- Repository Comparison
-- Saved Reports
-- Authentication
-- AI Chat
-- Shareable Reports
-- Analytics Dashboard
+## Limitations
+
+- **Snapshot Analysis Only:** Inspects repository metadata, language stats, README excerpts (up to 15,000 chars), filtered tree paths (up to 1,000), and up to 16 common root manifest files—it does not download or read full application source code files.
+- **Monorepo Subpackage Manifests:** Configuration files nested inside subpackages outside the root directory are represented via tree structure and README context rather than full manifest contents.
+- **Serverless Permalink Dependency:** Shareable `/report/[id]` URLs in multi-instance production depend on healthy Vercel KV / Upstash Redis configuration.
+- **No Automated Test Suite Configured:** Currently verified via TypeScript (`tsc --noEmit`), ESLint (`eslint`), Next.js production builds, and manual end-to-end checks.
+- **Provider Model Deprecations:** Secondary model fallbacks inside `lib/gemini.ts` (`gemini-2.5-flash-lite`, `gemini-1.5-flash`, `llama-3.3-70b-versatile`) may return `404` on current provider APIs if the primary `gemini-2.5-flash` model encounters transient `503` availability spikes.
+
+---
+
+## Future Improvements *(Planned)*
+
+- Automated unit and end-to-end test suite covering URL parsing, persistence fallback, and report rendering
+- Updated AI model fallback matrix matching current Google GenAI and Groq model IDs
+- Nested workspace manifest inspection for monorepos (`apps/*/package.json`, `packages/*/package.json`)
+- Multi-repository comparison views and user-authenticated GitHub OAuth sessions
+
+---
 
 ## Contributing
 
-Contributions are welcome. Please adhere to the following guidelines when contributing to the project:
+Contributions are welcome. Please review [CONTRIBUTING.md](./CONTRIBUTING.md) and [SECURITY.md](./SECURITY.md) before opening a pull request.
 
-1. Fork the repository.
-2. Create a feature branch (`git checkout -b feature/your-feature-name`).
-3. Ensure your code adheres to the existing TypeScript and ESLint configurations.
-4. Commit your changes with descriptive, conventional commit messages.
-5. Push to the branch (`git push origin feature/your-feature-name`).
-6. Open a Pull Request detailing the changes and the problem they solve.
+---
 
 ## License
 
-This project is licensed under the MIT License.
-
-## Author
-
-Chirag Tapre
-
-## Acknowledgements
-
-- Next.js
-- Google Gemini
-- GitHub REST API
-- Vercel
-- Tailwind CSS
+No `LICENSE` file is currently present in this repository. Please check with the maintainer (`@chiragdebugs`) before redistributing or deploying modified versions, and add an explicit `LICENSE` file once licensing terms are chosen.

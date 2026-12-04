@@ -1,5 +1,7 @@
-import { Download, FileText, FileJson, Link as LinkIcon } from "lucide-react";
-import { ReportContent, RepoInfo } from "@/lib/types";
+"use client";
+
+import { Download, FileJson, FileText, Link as LinkIcon } from "lucide-react";
+import { RepoInfo, ReportContent } from "@/lib/types";
 import { toast } from "sonner";
 
 interface ExportMenuProps {
@@ -18,7 +20,9 @@ export function ExportMenu({ data }: ExportMenuProps) {
   };
 
   const handleDownloadJSON = () => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -31,50 +35,57 @@ export function ExportMenu({ data }: ExportMenuProps) {
     window.print();
   };
 
-  const handleShare = () => {
-    const url = data.id 
-      ? `${window.location.origin}/report/${data.id}` 
+  const handleShare = async () => {
+    const url = data.id
+      ? `${window.location.origin}/report/${data.id}`
       : window.location.href;
-    
-    navigator.clipboard.writeText(url);
-    toast.success("Link copied to clipboard!");
+
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Report URL copied to clipboard.");
+    } catch {
+      toast.error("Could not copy URL automatically.");
+    }
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1.5 print:hidden">
       <button
+        type="button"
         onClick={handleShare}
-        className="px-3 py-2 rounded-[14px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition-all shadow-sm active:scale-95 flex items-center gap-1.5 text-xs font-medium print:hidden"
-        title="Share Report"
+        className="px-3.5 py-2 bg-foreground hover:bg-[#4e397e] dark:hover:bg-[#c2b0dc] text-background hover:text-white dark:hover:text-[#171412] transition-colors flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider font-medium cursor-pointer"
+        title="Copy shareable link"
       >
-        <LinkIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
-        <span className="hidden sm:inline">Share</span>
+        <LinkIcon className="w-3.5 h-3.5" strokeWidth={1.75} />
+        <span>Share</span>
       </button>
       <button
+        type="button"
         onClick={handleDownloadMarkdown}
-        className="px-3 py-2 rounded-[14px] bg-[#FFFFFF] dark:bg-[#202024] hover:bg-[#F4F5F5] dark:hover:bg-[#171719] text-[#232427] dark:text-[#ECEDEE] transition-colors border border-black/[0.08] dark:border-white/[0.08] flex items-center gap-1.5 text-xs font-mono font-medium shadow-[0_1px_0_rgba(255,255,255,0.9)_inset]"
+        className="px-3 py-2 bg-card hover:bg-[#f3efe4] dark:hover:bg-muted text-foreground transition-colors border border-border flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider font-medium cursor-pointer"
         title="Download Markdown"
       >
-        <FileText className="w-3.5 h-3.5 text-[#777A80]" strokeWidth={1.5} />
-        <span className="hidden sm:inline">MD</span>
+        <FileText className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.75} />
+        <span>MD</span>
       </button>
       <button
+        type="button"
         onClick={handleDownloadJSON}
-        className="px-3 py-2 rounded-[14px] bg-[#FFFFFF] dark:bg-[#202024] hover:bg-[#F4F5F5] dark:hover:bg-[#171719] text-[#232427] dark:text-[#ECEDEE] transition-colors border border-black/[0.08] dark:border-white/[0.08] flex items-center gap-1.5 text-xs font-mono font-medium shadow-[0_1px_0_rgba(255,255,255,0.9)_inset]"
+        className="px-3 py-2 bg-card hover:bg-[#f3efe4] dark:hover:bg-muted text-foreground transition-colors border border-border flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider font-medium cursor-pointer"
         title="Download JSON"
       >
-        <FileJson className="w-3.5 h-3.5 text-[#777A80]" strokeWidth={1.5} />
-        <span className="hidden sm:inline">JSON</span>
+        <FileJson className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.75} />
+        <span>JSON</span>
       </button>
       <button
+        type="button"
         onClick={handleDownloadPDF}
-        className="px-3 py-2 rounded-[14px] bg-[#FFFFFF] dark:bg-[#202024] hover:bg-[#F4F5F5] dark:hover:bg-[#171719] text-[#232427] dark:text-[#ECEDEE] transition-colors border border-black/[0.08] dark:border-white/[0.08] flex items-center gap-1.5 text-xs font-mono font-medium print:hidden shadow-[0_1px_0_rgba(255,255,255,0.9)_inset]"
-        title="Download PDF / Print"
+        className="px-3 py-2 bg-card hover:bg-[#f3efe4] dark:hover:bg-muted text-foreground transition-colors border border-border flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider font-medium cursor-pointer"
+        title="Print / Save PDF"
       >
-        <Download className="w-3.5 h-3.5 text-[#777A80]" strokeWidth={1.5} />
-        <span className="hidden sm:inline">PDF</span>
+        <Download className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.75} />
+        <span>PDF</span>
       </button>
     </div>
   );
 }
-

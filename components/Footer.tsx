@@ -1,28 +1,29 @@
 import Link from "next/link";
+import { BrandMark } from "./BrandMark";
 import { GithubIcon, LinkedinIcon } from "./icons";
 
 export function Footer() {
   return (
-    <footer className="border-t border-black/[0.06] dark:border-white/[0.06] bg-[#F4F5F5] dark:bg-[#171719] py-10">
-      <div className="container mx-auto px-4 max-w-[1440px] flex flex-col md:flex-row justify-between items-center gap-6">
-        <div className="flex items-center gap-3">
-          <div className="w-6 h-6 rounded-md bg-[#171719] dark:bg-[#FFFFFF] text-[#FFFFFF] dark:text-[#171719] font-bold text-xs flex items-center justify-center">
-            R
-          </div>
-          <span className="font-semibold text-sm tracking-tight text-[#232427] dark:text-[#ECEDEE]">RepoLens AI</span>
+    <footer className="bg-background border-t border-border py-7">
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <BrandMark className="w-5 h-5 text-foreground" />
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground">
+            RepoLens AI
+          </span>
         </div>
 
-        <p className="text-xs text-[#777A80] font-mono text-center md:text-left">
-          Built for the developer community. Powered by Gemini.
+        <p className="text-xs font-mono text-muted-foreground text-center">
+          GitHub REST API &amp; Gemini architecture intelligence.
         </p>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5">
           <Link
             href="https://www.linkedin.com/in/chirag-tapre-47a426192/"
             target="_blank"
             rel="noreferrer"
-            className="p-2 text-[#777A80] hover:text-[#232427] dark:hover:text-[#ECEDEE] transition-colors rounded-full hover:bg-black/5 dark:hover:bg-white/5"
-            aria-label="LinkedIn Profile"
+            className="w-8 h-8 border border-transparent hover:border-border flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="LinkedIn"
           >
             <LinkedinIcon className="w-4 h-4" />
           </Link>
@@ -30,8 +31,8 @@ export function Footer() {
             href="https://github.com"
             target="_blank"
             rel="noreferrer"
-            className="p-2 text-[#777A80] hover:text-[#232427] dark:hover:text-[#ECEDEE] transition-colors rounded-full hover:bg-black/5 dark:hover:bg-white/5"
-            aria-label="GitHub Repository"
+            className="w-8 h-8 border border-transparent hover:border-border flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="GitHub"
           >
             <GithubIcon className="w-4 h-4" />
           </Link>
@@ -40,4 +41,3 @@ export function Footer() {
     </footer>
   );
 }
-
